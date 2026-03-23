@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Bear Math Kingdom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-pink: #ffdae9;
+            --care-blue: #d0f0fd;
+            --heart-red: #ff5e7e;
+            --cloud-white: #ffffff;
+            --rainbow-1: #ffadad;
+            --rainbow-2: #ffd6a5;
+            --rainbow-3: #fdffb6;
+            --rainbow-4: #caffbf;
+            --rainbow-5: #9bf6ff;
+            --rainbow-6: #a0c4ff;
+            --rainbow-7: #bdb2ff;
+        }
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            background: linear-gradient(180deg, #ffdae9 0%, #d0f0fd 100%); 
+            color: #5a4a78;
+            min-height: 100vh;
+            overflow-x: hidden; 
+        }
+        h1, h2, h3 { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+        
+        .castle-container {
+            position: relative;
+            height: 180px;
+            width: 300px;
+            margin: 10px auto;
+        }
+        .cloud-base {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            height: 60px;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .tower {
+            position: absolute;
+            width: 40px;
+            height: 100px;
+            background: #ffe4f2;
+            bottom: 40px;
+            border-top: 10px solid #ff80ab;
+        }
+        .tower-roof {
+            position: absolute;
+            bottom: 140px;
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-bottom: 40px solid #ff5e7e;
+        }
+
+        .rainbow-bg {
+            background: linear-gradient(to right, var(--rainbow-1), var(--rainbow-2), var(--rainbow-3), var(--rainbow-4), var(--rainbow-5), var(--rainbow-6), var(--rainbow-7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cloud-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 4px solid #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .math-font { font-family: 'Roboto Mono', monospace; }
+        
+        .heart-slot {
+            width: 60px; height: 60px; 
+            display: flex; align-items: center; justify-content: center; font-size: 30px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: grayscale(1) opacity(0.3);
+        }
+        .heart-unlocked { 
+            filter: grayscale(0) opacity(1); 
+            transform: scale(1.2); 
+            background: white;
+            box-shadow: 0 0 20px rgba(255, 94, 126, 0.4);
+        }
+
+        .block-ten { width: 20px; height: 100px; background: #ffcc33; border: 2px solid #eab308; display: inline-block; margin: 2px; border-radius: 6px; }
+        .block-unit { width: 20px; height: 20px; background: #ff80ab; border: 2px solid #f06292; display: inline-block; margin: 2px; border-radius: 4px; transition: all 0.5s ease; }
+        
+        .market-shelf {
+            background: linear-gradient(to bottom, #a1887f, #8d6e63);
+            height: 20px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: -10px;
+            position: relative;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .pear-svg {
+            width: 45px;
+            height: 55px;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: bottom center;
+        }
+
+        .fruit-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            padding: 20px;
+            min-height: 240px;
+            align-content: flex-end;
+        }
+
+        .ppw-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        .ppw-whole {
+            width: 100%;
+            height: 60px;
+            background: #d0f0fd;
+            border: 4px solid #64b5f6;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 28px;
+            color: #1976d2;
+        }
+        .ppw-parts {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .ppw-part {
+            flex: 1;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 28px;
+        }
+        .part-known {
+            background: #caffbf;
+            border: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+        .part-missing {
+            background: #ffdae9;
+            border: 4px dashed #ff5e7e;
+            color: #ff5e7e;
+        }
+
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .pulse-btn {
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        .summary-card {
+            border: 4px solid #fff;
+            background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            opacity: 0.8;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="fixed top-0 left-0 w-full h-2 bg-gradient-to-r from-red-300 via-yellow-200 to-blue-300 opacity-50 z-50"></div>
+
+    <div class="max-w-4xl mx-auto text-center mb-4">
+        <div class="castle-container floating">
+            <div class="tower-roof" style="left: 65px;"></div>
+            <div class="tower" style="left: 70px;"></div>
+            <div class="tower" style="left: 120px; width: 60px; height: 130px; bottom: 30px; background: #fff1f8;"></div>
+            <div class="tower-roof" style="left: 125px; border-bottom-color: #ff80ab; border-left-width: 30px; border-right-width: 30px;"></div>
+            <div class="tower-roof" style="left: 185px;"></div>
+            <div class="tower" style="left: 190px;"></div>
+            <div class="cloud-base"></div>
+        </div>
+        <h1 class="text-5xl font-bold rainbow-bg">Care Kingdom Math</h1>
+    </div>
+
+    <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between cloud-panel p-4">
+        <div class="flex gap-4 items-center">
+            <span class="text-xs font-bold text-pink-500 uppercase tracking-wider">Rewards:</span>
+            <div id="h-warmup" class="heart-slot">💖</div>
+            <div id="h-story" class="heart-slot">💛</div>
+            <div id="h-practice" class="heart-slot">🌈</div>
+            <div id="h-market" class="heart-slot">🍐</div>
+            <div id="h-grad" class="heart-slot">🎓</div>
+        </div>
+        <div id="status-msg" class="text-sm font-bold text-pink-400">Welcome back, Math Royal! ✨</div>
+    </div>
+
+    <header class="max-w-4xl mx-auto flex justify-center mb-8">
+        <div class="flex gap-2 bg-white/50 p-2 rounded-full shadow-inner overflow-x-auto">
+            <button onclick="showSection('warmup')" class="whitespace-nowrap px-6 py-2 bg-pink-400 rounded-full text-sm font-bold text-white hover:bg-pink-500 transition shadow-md">WARM UP</button>
+            <button onclick="startStory()" class="whitespace-nowrap px-6 py-2 bg-yellow-400 rounded-full text-sm font-bold text-white hover:bg-yellow-500 transition shadow-md">STORY</button>
+            <button onclick="showSection('practice')" class="whitespace-nowrap px-6 py-2 bg-blue-400 rounded-full text-sm font-bold text-white hover:bg-blue-500 transition shadow-md">PRACTICE</button>
+            <button onclick="showSection('market-review')" class="whitespace-nowrap px-6 py-2 bg-green-400 rounded-full text-sm font-bold text-white hover:bg-green-500 transition shadow-md">MARKET</button>
+            <button onclick="showSection('lesson-conclusion')" class="whitespace-nowrap px-6 py-2 bg-purple-400 rounded-full text-sm font-bold text-white hover:bg-purple-500 transition shadow-md">CONCLUSION 🎓</button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto">
+        <!-- WARM UP -->
+        <section id="warmup" class="section-content text-center py-12 cloud-panel p-8 floating">
+            <h2 id="warmup-title" class="text-3xl text-pink-500 mb-2 font-bold">Heart Sprints</h2>
+            <div id="timer" class="text-5xl font-bold text-blue-400 mb-4">2:00</div>
+            <div id="question" class="text-7xl mb-12 font-bold text-pink-600">Ready to start?</div>
+            <button id="start-btn" onclick="startWarmup()" class="bg-pink-500 text-white px-12 py-5 rounded-full text-2xl font-bold shadow-xl">START!</button>
+            <div id="warmup-controls" class="hidden grid grid-cols-2 gap-4 max-w-xs mx-auto"></div>
+            <div id="score-display" class="hidden mt-6 text-2xl font-bold text-pink-400">Score: <span id="score">0</span></div>
+        </section>
+
+        <!-- STORY PLAYER -->
+        <section id="story" class="section-content hidden cloud-panel p-10">
+            <h2 class="text-3xl text-yellow-600 mb-6" id="story-title">Story Learning</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="text-center p-8 bg-white/90 rounded-[40px] border-4 border-blue-50">
+                    <div class="grid grid-cols-2 mb-4 math-font text-xl font-bold">
+                        <div class="text-yellow-500">TENS</div>
+                        <div class="text-pink-500">UNITS</div>
+                    </div>
+                    <div class="math-font flex flex-col items-center text-7xl font-bold space-y-4">
+                        <div class="flex w-48 justify-between">
+                            <div id="story-tens" class="text-yellow-500">0</div>
+                            <div id="story-units" class="text-pink-500">0</div>
+                        </div>
+                        <div class="flex w-48 justify-between relative">
+                            <span class="absolute -left-10 text-gray-300">-</span>
+                            <div id="story-bottom-tens" class="text-gray-400">0</div>
+                            <div id="story-bottom-units" class="text-gray-400">0</div>
+                        </div>
+                        <div class="w-56 h-2 bg-pink-100 rounded-full"></div>
+                        <div class="flex w-48 justify-between">
+                            <div id="res-t" class="text-blue-400 opacity-0">0</div>
+                            <div id="res-u" class="text-blue-400 opacity-0">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div id="step-desc" class="p-6 bg-pink-50 border-l-8 border-pink-400 rounded-2xl text-xl">Loading...</div>
+                    <button onclick="nextStoryStep()" id="story-next" class="w-full bg-blue-400 text-white py-6 rounded-3xl font-bold text-2xl">Next Step ✨</button>
+                    <div id="story-visuals" class="flex justify-center gap-8 bg-white/40 p-6 rounded-3xl">
+                         <div id="v-tens" class="flex flex-col"></div>
+                         <div id="v-units" class="grid grid-cols-5 gap-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRACTICE -->
+        <section id="practice" class="section-content hidden cloud-panel p-10">
+            <h2 class="text-3xl text-blue-500 mb-6 text-center font-bold">Practice Zone</h2>
+            <div class="max-w-xs mx-auto p-10 bg-white rounded-[50px] shadow-2xl border-4 border-blue-50">
+                <div class="grid grid-cols-2 text-7xl font-bold text-center mb-6 math-font">
+                    <div id="p-t1" class="text-yellow-500">4</div>
+                    <div id="p-u1" class="text-pink-500">8</div>
+                    <div class="col-span-2"><hr class="border-2 border-pink-50 my-4"></div>
+                    <div id="p-t2" class="text-gray-300">2</div>
+                    <div id="p-u2" class="text-gray-300">3</div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="ans-t" class="bg-gray-50 text-center text-5xl py-4 rounded-2xl border-2 border-gray-100" placeholder="?">
+                    <input type="number" id="ans-u" class="bg-gray-50 text-center text-5xl py-4 rounded-2xl border-2 border-gray-100" placeholder="?">
+                </div>
+                <button onclick="checkAnswer()" class="w-full mt-8 bg-pink-400 text-white py-4 rounded-full font-bold text-xl">Check Answer!</button>
+                <div id="feedback" class="mt-4 text-center font-bold text-2xl hidden"></div>
+            </div>
+        </section>
+
+        <!-- MARKET REVIEW -->
+        <section id="market-review" class="section-content hidden cloud-panel p-10">
+            <h2 class="text-3xl text-green-600 mb-4 text-center font-bold">Shopping Prep!</h2>
+            <div class="bg-white p-8 rounded-[40px] shadow-lg mb-8 border-4 border-green-50 text-center">
+                <h3 class="text-xl font-bold text-pink-500 mb-6">Part-Part-Whole Thinking</h3>
+                <div class="ppw-container">
+                    <div class="ppw-whole">7</div>
+                    <div class="ppw-parts">
+                        <div class="ppw-part part-known">3</div>
+                        <div class="ppw-part part-missing">?</div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mt-4">To find the missing piece, just subtract the part you know from the whole!</p>
+                <div class="math-font text-3xl font-bold mt-4">7 - 3 = <span class="text-pink-500">4</span></div>
+            </div>
+            <button onclick="showSection('market')" class="w-full bg-green-500 text-white py-5 rounded-full font-bold text-2xl">Start Market Shift! 🛒</button>
+        </section>
+
+        <!-- MARKET -->
+        <section id="market" class="section-content hidden cloud-panel p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-4xl text-green-600 font-bold mb-2">Share Bear's Market</h2>
+                <div class="bg-blue-50 inline-block px-6 py-2 rounded-full font-bold text-blue-600">
+                    Day <span id="market-day">1</span> of 5
+                </div>
+                <p class="mt-4 text-gray-600 text-lg">We need <span id="market-total" class="font-bold text-blue-600">20</span> pears. How many more do we add to our <span id="m-val1" class="font-bold text-green-600">10</span>?</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="bg-white/40 rounded-[40px] border-4 border-white p-4">
+                    <div class="fruit-container" id="market-visual-shelf"></div>
+                    <div class="market-shelf"></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[40px] shadow-xl text-center">
+                    <div class="math-font text-5xl mb-8 flex items-center justify-center gap-4 bg-gray-50 p-6 rounded-3xl border-2 border-dashed">
+                        <span id="m-disp-val1">10</span> + <span class="text-pink-500" id="market-ans-disp">0</span> = <span id="m-disp-total">20</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <button id="add-one-btn" onclick="addOnePear()" class="pulse-btn w-full bg-green-400 text-white py-6 rounded-3xl font-bold text-2xl hover:bg-green-500 transition shadow-lg">
+                            Add 1 Pear 🍐
+                        </button>
+                        <button id="market-btn" onclick="checkMarketManual()" class="w-full bg-blue-500 text-white py-4 rounded-full font-bold text-xl opacity-50" disabled>
+                            Finish Stocking
+                        </button>
+                        <button id="market-next-btn" onclick="nextMarketQuestion()" class="hidden w-full bg-pink-500 text-white py-6 rounded-3xl font-bold text-2xl animate-bounce">
+                            Next Question! 🐾
+                        </button>
+                    </div>
+                    <div id="market-feedback" class="mt-4 text-xl font-bold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROYAL GRADUATION (Conclusion) -->
+        <section id="lesson-conclusion" class="section-content hidden cloud-panel p-10 text-center relative overflow-hidden">
+            <div id="confetti-container" class="absolute inset-0 pointer-events-none"></div>
+            
+            <div class="max-w-2xl mx-auto summary-card p-10 rounded-[50px] shadow-2xl relative z-10">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-pink-300 via-yellow-200 to-blue-300"></div>
+                
+                <div class="text-6xl mb-6">🎓👑🎓</div>
+                <h2 class="text-4xl font-bold text-pink-500 mb-2">Royal Graduation</h2>
+                <p class="text-xl text-blue-400 font-bold mb-8">Lesson Summary: Royal Math Secrets</p>
+                
+                <div class="space-y-6 text-left text-lg mb-10">
+                    <!-- NEW OBJECTIVE 1 -->
+                    <div class="flex gap-4 items-start p-4 bg-white/50 rounded-2xl border border-purple-100">
+                        <div class="text-3xl">➡️</div>
+                        <div>
+                            <p class="font-bold text-gray-800">The Royal Order (Left-to-Right)</p>
+                            <p class="text-gray-500 text-sm">In subtraction, the order is fixed! We always calculate from <b>Left to Right</b>. You can't switch the numbers around like you can in addition.</p>
+                        </div>
+                    </div>
+                    <!-- NEW OBJECTIVE 2 -->
+                    <div class="flex gap-4 items-start p-4 bg-white/50 rounded-2xl border border-green-100">
+                        <div class="text-3xl">🤝</div>
+                        <div>
+                            <p class="font-bold text-gray-800">Addition & Subtraction are Friends!</p>
+                            <p class="text-gray-500 text-sm">They are "opposites" that work together. If you know <span class="math-font font-bold">10 + 2 = 12</span>, then you already know <span class="math-font font-bold">12 - 2 = 10</span>!</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start p-4 bg-white/50 rounded-2xl border border-pink-100">
+                        <div class="text-3xl">✨</div>
+                        <div>
+                            <p class="font-bold text-gray-800">Mastered Part-Part-Whole</p>
+                            <p class="text-gray-500 text-sm">You learned how to find a missing part by using the total. This is the secret to helping Share Bear at the market!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-pink-50 rounded-3xl border-2 border-pink-100 mb-8">
+                    <p class="italic text-gray-600 font-medium">"You've discovered the patterns of the Kingdom. Your math magic is growing stronger every day!"</p>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <button onclick="location.reload()" class="bg-pink-500 text-white px-12 py-5 rounded-full text-2xl font-bold shadow-xl hover:bg-pink-600 transition">
+                        Start Over 💖
+                    </button>
+                    <p class="text-xs text-gray-400 uppercase tracking-widest font-bold">Certificate of Excellence Awarded</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let warmupScore = 0;
+        let storyStep = 0;
+        let storyChapter = 0;
+        let practiceCount = 0;
+        let marketState = { day: 1, total: 20, current: 10, answer: 10, userCount: 0 };
+
+        const chapters = [
+            { t1: 2, u1: 5, t2: 1, u2: 2, title: "Cheer Bear's Picnic" },
+            { t1: 4, u1: 8, t2: 2, u2: 6, title: "Funshine's Balloons" }
+        ];
+
+        function showSection(id) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'practice') generatePractice();
+            if (id === 'market') generateMarket();
+            if (id === 'lesson-conclusion') startGraduation();
+        }
+
+        function unlockHeart(id, msg) {
+            const el = document.getElementById(id);
+            if(el && !el.classList.contains('heart-unlocked')) {
+                el.classList.add('heart-unlocked');
+                document.getElementById('status-msg').innerText = "✨ " + msg;
+            }
+        }
+
+        function startGraduation() {
+            unlockHeart('h-grad', "Royal Graduate!");
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const colors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff'];
+            for(let i=0; i<50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                c.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(c);
+            }
+        }
+
+        // --- MARKET LOGIC ---
+        function getPearSVG() {
+            return `
+            <svg class="pear-svg" viewBox="0 0 45 60">
+                <path d="M22.5 12 C22.5 12 21 5 25 2" fill="none" stroke="#5d4037" stroke-width="2.5" />
+                <path d="M22.5 55 C10 55, 4 45, 4 35 C4 25, 12 20, 16 12 C20 4, 25 4, 29 12 C33 20, 41 25, 41 35 C41 45, 35 55, 22.5 55" fill="#cddc39" />
+            </svg>`;
+        }
+
+        function generateMarket() {
+            if (marketState.day <= 3) {
+                marketState.total = Math.floor(Math.random() * 8) + 11; 
+                marketState.current = Math.floor(Math.random() * (marketState.total - 4)) + 2;
+            } else {
+                marketState.total = Math.floor(Math.random() * 20) + 20;
+                marketState.current = Math.floor(Math.random() * 10) + 10;
+            }
+            marketState.answer = marketState.total - marketState.current;
+            marketState.userCount = 0;
+
+            document.getElementById('market-day').innerText = marketState.day;
+            document.getElementById('market-total').innerText = marketState.total;
+            document.getElementById('m-val1').innerText = marketState.current;
+            document.getElementById('m-disp-val1').innerText = marketState.current;
+            document.getElementById('m-disp-total').innerText = marketState.total;
+            document.getElementById('market-ans-disp').innerText = "0";
+            document.getElementById('market-feedback').classList.add('hidden');
+            document.getElementById('market-next-btn').classList.add('hidden');
+            document.getElementById('add-one-btn').classList.remove('hidden');
+            document.getElementById('market-btn').classList.remove('hidden');
+            document.getElementById('market-btn').disabled = true;
+            document.getElementById('market-btn').classList.add('opacity-50');
+
+            const shelf = document.getElementById('market-visual-shelf');
+            shelf.innerHTML = '';
+            for(let i=0; i < marketState.current; i++) shelf.innerHTML += getPearSVG();
+        }
+
+        function addOnePear() {
+            marketState.userCount++;
+            document.getElementById('market-ans-disp').innerText = marketState.userCount;
+            document.getElementById('market-visual-shelf').innerHTML += getPearSVG();
+            document.getElementById('market-btn').disabled = false;
+            document.getElementById('market-btn').classList.remove('opacity-50');
+        }
+
+        function checkMarketManual() {
+            const fb = document.getElementById('market-feedback');
+            fb.classList.remove('hidden');
+            if(marketState.userCount === marketState.answer) {
+                fb.innerText = "Correct! You finished the order! 🍐✨";
+                fb.className = "mt-4 text-xl font-bold text-green-500";
+                document.getElementById('add-one-btn').classList.add('hidden');
+                document.getElementById('market-btn').classList.add('hidden');
+                document.getElementById('market-next-btn').classList.remove('hidden');
+                if(marketState.day === 5) {
+                    document.getElementById('market-next-btn').innerText = "Go to Graduation! 🎓";
+                }
+            } else {
+                fb.innerText = "Not quite. Let's try to get it exactly right!";
+                fb.className = "mt-4 text-xl font-bold text-red-400";
+                setTimeout(generateMarket, 1500);
+            }
+        }
+
+        function nextMarketQuestion() {
+            if (marketState.day < 5) {
+                marketState.day++;
+                generateMarket();
+            } else {
+                unlockHeart('h-market', "Market Master!");
+                showSection('lesson-conclusion');
+            }
+        }
+
+        function startStory() { storyChapter = 0; storyStep = 0; showSection('story'); updateStoryUI(); }
+        function updateStoryUI() {
+            const ch = chapters[storyChapter];
+            document.getElementById('story-tens').innerText = ch.t1;
+            document.getElementById('story-units').innerText = ch.u1;
+            document.getElementById('story-bottom-tens').innerText = ch.t2;
+            document.getElementById('story-bottom-units').innerText = ch.u2;
+            const vt = document.getElementById('v-tens');
+            const vu = document.getElementById('v-units');
+            vt.innerHTML = ''; vu.innerHTML = '';
+            for(let i=0; i<ch.t1; i++) vt.innerHTML += '<div class="block-ten"></div>';
+            for(let i=0; i<ch.u1; i++) vu.innerHTML += '<div class="block-unit"></div>';
+            
+            if(storyStep === 0) document.getElementById('step-desc').innerText = "First, let's look at the Units!";
+            else document.getElementById('step-desc').innerText = "Great! Now let's subtract the Tens!";
+        }
+        function nextStoryStep() {
+            if(storyStep === 0) { storyStep = 1; updateStoryUI(); }
+            else { 
+                if(storyChapter < chapters.length - 1) { storyChapter++; storyStep = 0; updateStoryUI(); }
+                else { unlockHeart('h-story', "Story Heart!"); showSection('practice'); }
+            }
+        }
+        function generatePractice() {
+            document.getElementById('p-t1').innerText = 5;
+            document.getElementById('p-u1').innerText = 8;
+            document.getElementById('p-t2').innerText = 2;
+            document.getElementById('p-u2').innerText = 3;
+        }
+        function checkAnswer() {
+            const at = parseInt(document.getElementById('ans-t').value);
+            const au = parseInt(document.getElementById('ans-u').value);
+            if(at === 3 && au === 5) {
+                document.getElementById('feedback').innerText = "Perfect! 🌟";
+                document.getElementById('feedback').classList.remove('hidden');
+                unlockHeart('h-practice', "Practice Heart!");
+                setTimeout(() => showSection('market-review'), 1000);
+            }
+        }
+        function startWarmup() {
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('timer').innerText = "2:00";
+            document.getElementById('question').innerText = "10 - 2 = ?";
+            document.getElementById('warmup-controls').classList.remove('hidden');
+            document.getElementById('warmup-controls').innerHTML = '<button onclick="unlockHeart(\'h-warmup\',\'Warm Up Heart!\'); nextWarmupQ();" class="bg-white p-6 rounded-2xl text-3xl font-bold text-pink-500 shadow-md">8</button><button class="bg-white p-6 rounded-2xl text-3xl font-bold text-pink-500 shadow-md">5</button>';
+        }
+        function nextWarmupQ() { document.getElementById('question').innerText = "Great job! Keep going!"; }
+
+        showSection('warmup');
+    </script>
+</body>
+</html>
